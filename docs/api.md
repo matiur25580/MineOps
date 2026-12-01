@@ -1,4 +1,4 @@
-# MineOps API — M4
+# MineOps API — M8
 
 Base path: `/api/v1`. All protected endpoints require `Authorization: Bearer <accessToken>`.
 The API derives tenant identity from the validated access token and active database membership. A client-supplied `organizationId` is never accepted as authority.
@@ -109,3 +109,27 @@ Supported metrics include PM10/PM2.5 dust, noise, water pH/turbidity, groundwate
 | PATCH | `/emergency/drills/:id/complete` | Record muster and evacuation results and evaluate the drill |
 
 Plans capture scenario types, assembly points, response roles, evacuation steps, contact references and review dates. New revisions increment the plan version. Drill evaluation is deterministic: pass requires full muster, target evacuation time and no critical findings; partial allows at least 90% accounted and up to 125% of target time with no critical findings; other outcomes fail. These are exercise records, not live dispatch, worker tracking, or emergency-service integrations.
+
+
+## Production shift reporting and equipment utilization (M7)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/production-shifts?page=1&pageSize=20&siteId=...` | Tenant-scoped shift register |
+| GET | `/production-shifts/summary?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z` | Approved production and equipment-hour summary |
+| POST | `/production-shifts` | Record shift output, active workers and optional equipment-hour breakdown |
+| PATCH | `/production-shifts/:id/submit` | Submit draft/rejected report for review |
+| PATCH | `/production-shifts/:id/review` | Independently approve or reject a submitted report |
+
+A shift report is tied to an organization-owned mine site, active site workers and optional same-site equipment. Shift duration is limited to 24 hours; equipment operating, idle and downtime hours cannot exceed the shift duration. Status lifecycle: draft → submitted → approved/rejected; rejected reports may be resubmitted. The creator cannot review their own report. Only approved shifts contribute to the summary. Tonnes and equipment hours are manually entered records, not calibrated production telemetry, weighbridge integrations, payroll or statutory production declarations.
+
+## Worker competency and readiness assurance (M8)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/competencies?page=1&pageSize=20&workerId=...` | Tenant-scoped competency evidence register |
+| POST | `/competencies` | Record a worker's assessed competency and validity period |
+| PATCH | `/competencies/:id/status` | Suspend or revoke active competency evidence with reason |
+| GET | `/competencies/readiness?siteId=...&requiredCodes=EXCAVATOR,WORK_AT_HEIGHT` | Evaluate active site workers against required competency codes |
+
+Evidence includes competency code/title/category, level, assessment and passing scores, assessment date, expiry, assessor, optional notes and metadata-only evidence reference. Readiness uses the latest recorded evidence per competency and requires active status, passing score and an expiry later than evaluation time. Suspended/revoked records cannot be restored; record a new assessment to renew evidence. Readiness is a document-based screening aid, not statutory authorization, induction validation or supervisor sign-off. No file upload, training delivery or external certification verification is included.

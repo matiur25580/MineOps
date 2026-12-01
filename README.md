@@ -50,8 +50,10 @@ npm run build
 - **M2 — Site operations and safety core:** completed and merged. Organization identity and RBAC, tenant-scoped mine sites, equipment registry, workforce assignments, safety inspections, hazard reporting, severity-based response targets, audit history, and operational dashboard.
 - **M3 — Safety corrective action management:** completed and merged. Source-linked corrective action register, active-member assignment, due dates and priorities, controlled remediation/verification lifecycle, verification notes, evidence-reference metadata, audit events, and dashboard workflow.
 - **M4 — Preventive maintenance planning:** completed and merged. Equipment-linked recurring service plans, due/overdue classification, maintenance cycle history, labor and parts-used metadata, next-due calculation, equipment maintenance-date synchronization, audit events, and dashboard workflows.
-- **M5 — Environmental monitoring and compliance:** versioned site-specific standards, environmental sampling records, unit-safe threshold classification, breach visibility and audit history.
-- **M6 — Emergency preparedness and drill intelligence:** versioned site emergency plans, assembly points, response roles, evacuation procedures, scheduled drills, muster tracking and deterministic drill evaluation.
+- **M5 — Environmental monitoring and compliance:** completed and merged. Versioned site-specific standards, environmental sampling records, unit-safe threshold classification, breach visibility and audit history.
+- **M6 — Emergency preparedness and drill intelligence:** completed and merged. Versioned site emergency plans, assembly points, response roles, evacuation procedures, scheduled drills, muster tracking and deterministic drill evaluation.
+- **M7 — Production shift & equipment utilization intelligence:** approved shift production records, workforce/equipment assignment, throughput, operating/idle/downtime hours, independent review and auditable approvals.
+- **M8 — Workforce competency & readiness assurance:** assessed competency records, expiry and suspension/revocation controls, current-evidence checks and site-level readiness screening.
 
 ## M2 — Site operations and safety core
 
