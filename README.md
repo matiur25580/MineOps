@@ -49,7 +49,9 @@ npm run build
 - **M1 — Enterprise foundation:** completed and merged. React/TypeScript + Express/TypeScript monorepo, validated configuration, MongoDB connection, secure API baseline, Docker services, and CI.
 - **M2 — Site operations and safety core:** completed and merged. Organization identity and RBAC, tenant-scoped mine sites, equipment registry, workforce assignments, safety inspections, hazard reporting, severity-based response targets, audit history, and operational dashboard.
 - **M3 — Safety corrective action management:** completed and merged. Source-linked corrective action register, active-member assignment, due dates and priorities, controlled remediation/verification lifecycle, verification notes, evidence-reference metadata, audit events, and dashboard workflow.
-- **M4 — Preventive maintenance planning:** implementation submitted for review. Equipment-linked recurring service plans, due/overdue classification, maintenance cycle history, labor and parts-used metadata, next-due calculation, equipment maintenance-date synchronization, audit events, and dashboard workflows.
+- **M4 — Preventive maintenance planning:** completed and merged. Equipment-linked recurring service plans, due/overdue classification, maintenance cycle history, labor and parts-used metadata, next-due calculation, equipment maintenance-date synchronization, audit events, and dashboard workflows.
+- **M5 — Environmental monitoring and compliance:** versioned site-specific standards, environmental sampling records, unit-safe threshold classification, breach visibility and audit history.
+- **M6 — Emergency preparedness and drill intelligence:** versioned site emergency plans, assembly points, response roles, evacuation procedures, scheduled drills, muster tracking and deterministic drill evaluation.
 
 ## M2 — Site operations and safety core
 

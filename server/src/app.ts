@@ -14,6 +14,8 @@ import { correctiveActionsRouter } from "./routes/correctiveActions.js";
 import { maintenanceRouter } from "./routes/maintenance.js";
 import { dashboardRouter } from "./routes/dashboard.js";
 import { auditRouter } from "./routes/audit.js";
+import { environmentalRouter } from "./routes/environmental.js";
+import { emergencyRouter } from "./routes/emergency.js";
 export const app=express();
 app.disable("x-powered-by");
 app.use(helmet());
@@ -32,6 +34,8 @@ app.use("/api/v1/corrective-actions",correctiveActionsRouter);
 app.use("/api/v1/maintenance-plans",maintenanceRouter);
 app.use("/api/v1/dashboard",dashboardRouter);
 app.use("/api/v1/audit",auditRouter);
+app.use("/api/v1/environmental",environmentalRouter);
+app.use("/api/v1/emergency",emergencyRouter);
 app.use((_request,response)=>response.status(404).json({error:{code:"NOT_FOUND",message:"Route not found"}}));
 app.use((error:unknown,_request:express.Request,response:express.Response,_next:express.NextFunction)=>{
  if(error&&typeof error==="object"&&"code" in error&&error.code===11000){response.status(409).json({error:{code:"DUPLICATE_RESOURCE",message:"A record with this identifier already exists"}});return;}

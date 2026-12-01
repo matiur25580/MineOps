@@ -87,3 +87,25 @@ Parts usage is descriptive metadata only; this milestone does not implement a pa
 ## Pagination and errors
 
 List endpoints use `page` and `pageSize` where implemented (maximum 100). Responses include `items` and, for paginated routes, `pagination`. Validation errors return HTTP 400, missing/invalid authentication returns 401, insufficient permissions return 403, duplicate identifiers or invalid lifecycle transitions return 409, and unknown records return 404.
+
+## Environmental monitoring and standards (M5)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET/POST | `/environmental/standards` | List and version site-specific metric thresholds |
+| GET/POST | `/environmental/samples` | List and record environmental measurements |
+| GET | `/environmental/overview` | Tenant-wide sample, standard and threshold-breach counts |
+
+Supported metrics include PM10/PM2.5 dust, noise, water pH/turbidity, groundwater level and vibration. A sample is assessed against the latest active standard effective at the sample time. Units must match exactly. Results are `within_limit`, `above_maximum`, `below_minimum`, or `unclassified` when no standard applies. Standards are versioned; creating a replacement deactivates the prior active standard for the same site/metric. Evidence and laboratory references are metadata only, not uploaded files or verified laboratory integrations.
+
+## Emergency preparedness and drill evaluation (M6)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET/POST | `/emergency/plans` | List and create versioned site emergency plans |
+| PATCH | `/emergency/plans/:id/status` | Publish, review or retire a plan |
+| GET/POST | `/emergency/drills` | List and schedule drills against active plans |
+| PATCH | `/emergency/drills/:id/start` | Start a planned drill |
+| PATCH | `/emergency/drills/:id/complete` | Record muster and evacuation results and evaluate the drill |
+
+Plans capture scenario types, assembly points, response roles, evacuation steps, contact references and review dates. New revisions increment the plan version. Drill evaluation is deterministic: pass requires full muster, target evacuation time and no critical findings; partial allows at least 90% accounted and up to 125% of target time with no critical findings; other outcomes fail. These are exercise records, not live dispatch, worker tracking, or emergency-service integrations.
