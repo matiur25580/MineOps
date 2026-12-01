@@ -1,9 +1,9 @@
 export type EnvironmentalAssessment="within_limit"|"above_maximum"|"below_minimum"|"unclassified";
-export function assessEnvironmentalSample(input:{value:number;unit:string;standard?:{unit:string;minimum?:number;maximum?:number}|null}):EnvironmentalAssessment{
+export function assessEnvironmentalSample(input:{value:number;unit:string;standard?:{unit:string;minimum?:number|null;maximum?:number|null}|null}):EnvironmentalAssessment{
  if(!input.standard)return "unclassified";
  if(input.standard.unit!==input.unit)throw new Error("Sample unit must match the active environmental standard");
- if(input.standard.maximum!==undefined&&input.value>input.standard.maximum)return "above_maximum";
- if(input.standard.minimum!==undefined&&input.value<input.standard.minimum)return "below_minimum";
+ if(typeof input.standard.maximum==="number"&&input.value>input.standard.maximum)return "above_maximum";
+ if(typeof input.standard.minimum==="number"&&input.value<input.standard.minimum)return "below_minimum";
  return "within_limit";
 }
 export type DrillResult="pass"|"partial"|"fail";
