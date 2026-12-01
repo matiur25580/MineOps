@@ -1,5 +1,6 @@
 import { FormEvent,useCallback,useEffect,useState } from "react";
 import { EnvironmentalEmergencyWorkspace } from "./EnvironmentalEmergencyWorkspace.js";
+import { OperationsIntelligenceWorkspace } from "./OperationsIntelligenceWorkspace.js";
 type User={id:string;name:string;email:string;role:string};
 type Site={_id:string;siteCode:string;name:string;operationType:string;status:string};
 type Equipment={_id:string;equipmentCode:string;name:string;category:string;status:string;operatingHours:number;siteId?:{name:string;siteCode:string}};
@@ -84,5 +85,5 @@ export default function App(){
   </div>
  </section>
  <section className="panel hazard-panel"><div className="panel-head"><div><p className="eyebrow">RECENT SAFETY EVENTS</p><h2>Hazard register</h2></div></div><div className="table-list">{hazards.map(h=><div className="list-row" key={h._id}><div><strong>{h.title}</strong><small>{h.hazardNumber} · {h.siteId?.name??"Mine site"} · Due {h.dueAt?new Date(h.dueAt).toLocaleString():"—"}</small></div><span className={"pill "+h.severity}>{h.severity} / {h.status}</span></div>)}{hazards.length===0&&<p className="empty">No hazard reports have been filed.</p>}</div></section>
- <EnvironmentalEmergencyWorkspace token={token} sites={sites}/><footer>MineOps · Operational records are tenant-scoped and access controlled</footer></main>;
+ <OperationsIntelligenceWorkspace token={token} sites={sites} equipment={equipment} role={user?.role??"viewer"}/><EnvironmentalEmergencyWorkspace token={token} sites={sites}/><footer>MineOps · Operational records are tenant-scoped and access controlled</footer></main>;
 }
