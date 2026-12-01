@@ -61,6 +61,17 @@ npm run build
 ## Roadmap
 
 - **M1 — Enterprise foundation:** application architecture, secure configuration, runtime baseline, Docker, and CI.
-- **M2 — Site operations and safety core:** organization identity and RBAC, tenant-scoped mine sites, equipment registry, workforce assignments, safety inspections, hazard reporting, and operational dashboard.
+- **M2 — Site operations and safety core:** organization identity and RBAC, tenant-scoped mine sites, equipment registry, workforce assignments, safety inspections, hazard reporting, severity-based response targets, audit history, and operational dashboard.
+
+## M2 — Site operations and safety core
+
+- Organization registration, login, active-member JWT validation, and owner/admin/supervisor/safety-officer/operator/viewer permissions.
+- Tenant-scoped mine-site, equipment, and workforce registries with per-organization unique identifiers and validated site references.
+- Safety inspection scheduling, checklist capture, start/complete lifecycle, and corrective-action notes.
+- Hazard reporting, severity-based response targets (critical 1h, high 4h, medium 24h, low 72h), assignment, and guarded status transitions.
+- Operational summary metrics and organization-scoped append-only audit events.
+- API and security documentation in `docs/api.md` and `docs/security.md`.
+
+M2 intentionally does not add refresh-token rotation, evidence file uploads, external integrations, or production deployment automation.
 
 Production deployment, secrets management, and infrastructure provisioning remain operator-controlled.

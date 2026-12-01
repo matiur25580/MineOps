@@ -1,26 +1,46 @@
-const capabilities = [
-  ["Site intelligence", "Understand mine-site activity, production context, and operational readiness."],
-  ["Equipment reliability", "Track heavy equipment, service windows, and maintenance requirements."],
-  ["Worker safety", "Coordinate inspections, hazard reports, and corrective actions."],
-  ["Environmental controls", "Centralize compliance evidence and environmental observations."]
-];
-
-export default function App() {
-  return (
-    <main className="shell">
-      <nav className="topbar"><a className="brand" href="/">MINEOPS</a><span>INDUSTRIAL OPERATIONS PLATFORM</span></nav>
-      <section className="hero">
-        <p className="eyebrow">SAFER. SMARTER. MORE RELIABLE.</p>
-        <h1>Control the complexity of <em>every shift.</em></h1>
-        <p className="intro">A connected operations workspace for mine sites, heavy equipment, workforce coordination, safety inspections, and environmental assurance.</p>
-        <div className="status"><i /> Platform foundation initialized <span>·</span> M1</div>
-      </section>
-      <section className="grid">
-        {capabilities.map(([title, description], index) => <article className="tile" key={title}>
-          <small>0{index + 1}</small><h2>{title}</h2><p>{description}</p>
-        </article>)}
-      </section>
-      <footer>MineOps · Industrial operations and safety intelligence</footer>
-    </main>
-  );
+import { FormEvent,useCallback,useEffect,useState } from "react";
+type User={id:string;name:string;email:string;role:string};
+type Site={_id:string;siteCode:string;name:string;operationType:string;status:string};
+type Hazard={_id:string;hazardNumber:string;title:string;severity:string;status:string;dueAt:string;siteId?:{name:string;siteCode:string}};
+type Metrics={sites:number;equipment:number;outOfService:number;activeWorkers:number;openHazards:number;criticalHazards:number;overdueHazards:number;scheduledInspections:number};
+const API=(import.meta.env.VITE_API_URL??"http://localhost:4000/api/v1").replace(/\/$/,"");
+async function api<T>(path:string,token:string,init:RequestInit={}):Promise<T>{
+ const response=await fetch(API+path,{...init,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...init.headers}});
+ const data=await response.json() as T&{error?:{message?:string;code?:string}};
+ if(!response.ok)throw new Error(data.error?.message??data.error?.code??"Request failed");
+ return data;
+}
+export default function App(){
+ const [token,setToken]=useState("");const [user,setUser]=useState<User|null>(null);const [error,setError]=useState("");const [busy,setBusy]=useState(false);
+ const [mode,setMode]=useState<"login"|"register">("login");const [organizationName,setOrganizationName]=useState("");const [name,setName]=useState("");const [email,setEmail]=useState("");const [password,setPassword]=useState("");
+ const [metrics,setMetrics]=useState<Metrics|null>(null);const [sites,setSites]=useState<Site[]>([]);const [hazards,setHazards]=useState<Hazard[]>([]);
+ const [siteCode,setSiteCode]=useState("");const [siteName,setSiteName]=useState("");const [operationType,setOperationType]=useState("open_pit");
+ const [hazardTitle,setHazardTitle]=useState("");const [hazardDescription,setHazardDescription]=useState("");const [hazardSite,setHazardSite]=useState("");const [severity,setSeverity]=useState("medium");
+ const load=useCallback(async(currentToken:string)=>{const [summary,siteResult,hazardResult]=await Promise.all([
+ api<{metrics:Metrics}>("/dashboard/summary",currentToken),
+ api<{items:Site[]}>("/sites?pageSize=100",currentToken),
+ api<{items:Hazard[]}>("/hazards?pageSize=8",currentToken)
+ ]);setMetrics(summary.metrics);setSites(siteResult.items);setHazards(hazardResult.items);},[]);
+ useEffect(()=>{if(token)load(token).catch(e=>setError(e instanceof Error?e.message:"Unable to load operations"));},[token,load]);
+ async function authenticate(event:FormEvent){event.preventDefault();setBusy(true);setError("");try{
+ const path=mode==="register"?"/auth/register":"/auth/login";
+ const payload=mode==="register"?{organizationName,name,email,password}:{email,password};
+ const result=await api<{accessToken:string;user:User}>(path,"",{method:"POST",body:JSON.stringify(payload)});
+ setToken(result.accessToken);setUser(result.user);
+ }catch(e){setError(e instanceof Error?e.message:"Authentication failed");}finally{setBusy(false);}}
+ async function createSite(event:FormEvent){event.preventDefault();setError("");try{await api("/sites",token,{method:"POST",body:JSON.stringify({siteCode,name:siteName,operationType})});setSiteCode("");setSiteName("");await load(token);}catch(e){setError(e instanceof Error?e.message:"Could not create site");}}
+ async function createHazard(event:FormEvent){event.preventDefault();setError("");try{await api("/hazards",token,{method:"POST",body:JSON.stringify({siteId:hazardSite,title:hazardTitle,description:hazardDescription,category:"other",severity})});setHazardTitle("");setHazardDescription("");await load(token);}catch(e){setError(e instanceof Error?e.message:"Could not report hazard");}}
+ if(!token)return <main className="auth-shell"><section className="auth-card"><div className="brand">MINEOPS<span> / OPERATIONS INTELLIGENCE</span></div><p className="eyebrow">INDUSTRIAL OPERATIONS PLATFORM</p><h1>{mode==="login"?"Welcome back.":"Set up your organization."}</h1><p className="muted">Coordinate mine sites, equipment, people, and safety from one operational workspace.</p><form onSubmit={authenticate}>
+ {mode==="register"&&<><label>Organization<input required minLength={2} value={organizationName} onChange={e=>setOrganizationName(e.target.value)} placeholder="North Ridge Mining"/></label><label>Your name<input required minLength={2} value={name} onChange={e=>setName(e.target.value)} placeholder="Operations owner"/></label></>}
+ <label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com"/></label><label>Password<input type="password" required minLength={mode==="register"?12:1} value={password} onChange={e=>setPassword(e.target.value)} placeholder={mode==="register"?"At least 12 characters":"Your password"}/></label>
+ {error&&<p className="error">{error}</p>}<button disabled={busy}>{busy?"Please wait…":mode==="register"?"Create organization":"Sign in"}</button></form>
+ <button className="link-button" onClick={()=>{setMode(mode==="login"?"register":"login");setError("");}}>{mode==="login"?"New to MineOps? Create an organization":"Already registered? Sign in"}</button></section></main>;
+ return <main className="dashboard-shell"><header className="dash-header"><div className="brand">MINEOPS<span> / SHIFT CONTROL</span></div><div className="user-menu"><span>{user?.name} · {user?.role}</span><button className="ghost" onClick={()=>{setToken("");setUser(null);setMetrics(null);}}>Sign out</button></div></header>
+ <section className="dash-hero"><div><p className="eyebrow">OPERATIONS OVERVIEW / LIVE WORKSPACE</p><h1>Good to have you here{user?.name?", "+user.name.split(" ")[0]:""}.</h1><p className="muted">A unified view of site readiness, equipment reliability, workforce, and safety exposure.</p></div><button className="ghost" onClick={()=>load(token).catch(e=>setError(String(e)))}>↻ Refresh data</button></section>
+ {error&&<p className="error banner">{error}</p>}
+ <section className="metrics">{[["Mine sites",metrics?.sites??"—"],["Equipment",metrics?.equipment??"—"],["Active workforce",metrics?.activeWorkers??"—"],["Open hazards",metrics?.openHazards??"—"],["Critical hazards",metrics?.criticalHazards??"—"],["Overdue hazards",metrics?.overdueHazards??"—"],["Out of service",metrics?.outOfService??"—"],["Inspections scheduled",metrics?.scheduledInspections??"—"]].map(([label,value])=><article className="metric" key={label}><span>{label}</span><strong>{value}</strong></article>)}</section>
+ <section className="workspace"><article className="panel"><div className="panel-head"><div><p className="eyebrow">SITE REGISTER</p><h2>Mine sites</h2></div><span className="count">{sites.length} registered</span></div><form className="inline-form" onSubmit={createSite}><input aria-label="Site code" required value={siteCode} onChange={e=>setSiteCode(e.target.value)} placeholder="Site code"/><input aria-label="Site name" required value={siteName} onChange={e=>setSiteName(e.target.value)} placeholder="Mine site name"/><select value={operationType} onChange={e=>setOperationType(e.target.value)}><option value="open_pit">Open pit</option><option value="underground">Underground</option><option value="quarry">Quarry</option><option value="processing">Processing</option><option value="other">Other</option></select><button>Add site</button></form><div className="table-list">{sites.map(site=><div className="list-row" key={site._id}><div><strong>{site.name}</strong><small>{site.siteCode} · {site.operationType.replace("_"," ")}</small></div><span className={"pill "+site.status}>{site.status}</span></div>)}{sites.length===0&&<p className="empty">No mine sites registered yet. Add your first site above.</p>}</div></article>
+ <article className="panel"><div className="panel-head"><div><p className="eyebrow">SAFETY MANAGEMENT</p><h2>Report a hazard</h2></div></div><form className="stack-form" onSubmit={createHazard}><select required value={hazardSite} onChange={e=>setHazardSite(e.target.value)}><option value="">Choose mine site</option>{sites.map(s=><option key={s._id} value={s._id}>{s.name} ({s.siteCode})</option>)}</select><input required minLength={4} value={hazardTitle} onChange={e=>setHazardTitle(e.target.value)} placeholder="Hazard title"/><textarea required minLength={8} value={hazardDescription} onChange={e=>setHazardDescription(e.target.value)} placeholder="Describe the hazard and immediate risk"/><select value={severity} onChange={e=>setSeverity(e.target.value)}><option value="low">Low severity · 72h target</option><option value="medium">Medium severity · 24h target</option><option value="high">High severity · 4h target</option><option value="critical">Critical · 1h target</option></select><button disabled={!sites.length}>Submit hazard report</button></form></article></section>
+ <section className="panel hazard-panel"><div className="panel-head"><div><p className="eyebrow">RECENT SAFETY EVENTS</p><h2>Hazard register</h2></div></div><div className="table-list">{hazards.map(h=><div className="list-row" key={h._id}><div><strong>{h.title}</strong><small>{h.hazardNumber} · {h.siteId?.name??"Mine site"} · Due {h.dueAt?new Date(h.dueAt).toLocaleString():"—"}</small></div><span className={"pill "+h.severity}>{h.severity} / {h.status}</span></div>)}{hazards.length===0&&<p className="empty">No hazard reports have been filed.</p>}</div></section>
+ <footer>MineOps · Operational records are tenant-scoped and access controlled</footer></main>;
 }
