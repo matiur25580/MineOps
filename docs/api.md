@@ -1,4 +1,4 @@
-# MineOps API — M4
+# MineOps API — M8
 
 Base path: `/api/v1`. All protected endpoints require `Authorization: Bearer <accessToken>`.
 The API derives tenant identity from the validated access token and active database membership. A client-supplied `organizationId` is never accepted as authority.
