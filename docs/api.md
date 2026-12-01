@@ -1,4 +1,4 @@
-# MineOps API — M2
+# MineOps API — M3
 
 Base path: `/api/v1`. All protected endpoints require `Authorization: Bearer <accessToken>`.
 The API derives tenant identity from the validated access token and active database membership. A client-supplied `organizationId` is never accepted as authority.
@@ -47,6 +47,21 @@ Site and equipment identifiers are unique within an organization. Equipment and 
 
 Hazard response targets are deterministic: critical 1 hour, high 4 hours, medium 24 hours, low 72 hours. Current lifecycle transitions: open → triaged/mitigating; triaged → mitigating/resolved; mitigating → triaged/resolved; resolved → closed/mitigating; closed is terminal.
 
+## Corrective action management
+
+| Method | Endpoint | Purpose | Minimum role |
+|---|---|---|---|
+| GET | `/corrective-actions?page=1&pageSize=25` | Tenant-scoped corrective action register with status/priority/source/site filters | Any member |
+| POST | `/corrective-actions` | Create an action from an in-tenant hazard or completed inspection finding | Owner/admin/supervisor/safety officer |
+| PATCH | `/corrective-actions/:id/assign` | Assign an active organization member | Owner/admin/supervisor/safety officer |
+| PATCH | `/corrective-actions/:id/status` | Progress, submit for verification, verify, or cancel | Owner/admin/supervisor/safety officer |
+
+Creation requires `sourceType` (`hazard` or `inspection`), `sourceId`, title, description, priority, future `dueAt`, and optional active organization member assignment. Hazard sources must not be closed. Inspection sources must be completed and contain at least one failed checklist item or a corrective-action note. Site and equipment references are derived from the source record, never accepted from the client.
+
+Lifecycle: `open → in_progress → pending_verification → verified`; pending verification may return to in-progress when remediation is rejected. Open/in-progress actions may be cancelled. Verified and cancelled actions are terminal. Completion notes (minimum 8 characters) are required to request verification; independent verification notes (minimum 8 characters) are required to verify close-out. The verifier and timestamps are stored.
+
+Evidence references are metadata-only labels and opaque storage references. This API does not upload, serve, or validate file contents; connect a separately secured evidence-storage service before using actual files. All creation, assignment, and status changes emit audit events.
+
 ## Intelligence and audit
 
 - `GET /dashboard/summary`: tenant-scoped site, equipment, workforce, hazard and inspection metrics.
@@ -55,4 +70,4 @@ Hazard response targets are deterministic: critical 1 hour, high 4 hours, medium
 
 ## Pagination and errors
 
-List endpoints use `page` and `pageSize` where implemented (maximum 100). Responses include `items` and, for paginated routes, `pagination`. Validation errors return HTTP 400, missing/invalid authentication returns 401, insufficient permissions return 403, duplicate identifiers return 409, and unknown records return 404.
+List endpoints use `page` and `pageSize` where implemented (maximum 100). Responses include `items` and, for paginated routes, `pagination`. Validation errors return HTTP 400, missing/invalid authentication returns 401, insufficient permissions return 403, duplicate identifiers or invalid lifecycle transitions return 409, and unknown records return 404.
