@@ -48,8 +48,8 @@ npm run build
 
 - **M1 — Enterprise foundation:** completed and merged. React/TypeScript + Express/TypeScript monorepo, validated configuration, MongoDB connection, secure API baseline, Docker services, and CI.
 - **M2 — Site operations and safety core:** completed and merged. Organization identity and RBAC, tenant-scoped mine sites, equipment registry, workforce assignments, safety inspections, hazard reporting, severity-based response targets, audit history, and operational dashboard.
-- **M3 — Safety corrective action management:** implementation submitted for review. Source-linked corrective action register, active-member assignment, due dates and priorities, controlled remediation/verification lifecycle, verification notes, evidence-reference metadata, audit events, and dashboard workflow.
-- **M4 — Equipment maintenance planning:** planned next. Preventive maintenance schedules, equipment service history, maintenance work orders, parts/labor references where supported, due/overdue visibility, and close-out verification.
+- **M3 — Safety corrective action management:** completed and merged. Source-linked corrective action register, active-member assignment, due dates and priorities, controlled remediation/verification lifecycle, verification notes, evidence-reference metadata, audit events, and dashboard workflow.
+- **M4 — Preventive maintenance planning:** implementation submitted for review. Equipment-linked recurring service plans, due/overdue classification, maintenance cycle history, labor and parts-used metadata, next-due calculation, equipment maintenance-date synchronization, audit events, and dashboard workflows.
 
 ## M2 — Site operations and safety core
 
@@ -64,4 +64,10 @@ npm run build
 
 Corrective actions can be opened from a hazard report or a completed inspection with failed checklist items/corrective-action findings. Each action is tenant-scoped, linked to its source/site/equipment, assigned to an active organization member, prioritized, and given a due date. Work moves through open, in-progress, pending-verification, and verified states, with a controlled return to remediation when verification is rejected. Completion and verification notes are required at their respective gates.
 
-Evidence references are metadata only. No file upload or file-serving mechanism is included. Production deployment, secrets management, evidence storage, and infrastructure provisioning remain operator-controlled.
+Evidence references are metadata only. No file upload or file-serving mechanism is included.
+
+## M4 — Preventive maintenance planning
+
+Maintenance plans are linked to equipment and mine sites, define a maintenance type and calendar interval, and calculate upcoming/overdue status from the configured next-due date. A completed service cycle appends an immutable history entry with completion notes and optional labor, operating-hour, and parts-used metadata. The next service date is recalculated from the actual performed date and interval, and the linked equipment's next-maintenance date is synchronized. Plans can be paused, resumed, or retired; retired plans are terminal.
+
+Parts references are descriptive records only: this milestone does not implement inventory balances, procurement, or stock deductions. Due-state visibility is evaluated on reads; background reminders and notification delivery are not included. Production deployment, secrets management, evidence storage, and infrastructure provisioning remain operator-controlled.
