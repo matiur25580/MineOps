@@ -1,4 +1,4 @@
-# MineOps API — M3
+# MineOps API — M4
 
 Base path: `/api/v1`. All protected endpoints require `Authorization: Bearer <accessToken>`.
 The API derives tenant identity from the validated access token and active database membership. A client-supplied `organizationId` is never accepted as authority.
@@ -61,6 +61,22 @@ Creation requires `sourceType` (`hazard` or `inspection`), `sourceId`, title, de
 Lifecycle: `open → in_progress → pending_verification → verified`; pending verification may return to in-progress when remediation is rejected. Open/in-progress actions may be cancelled. Verified and cancelled actions are terminal. Completion notes (minimum 8 characters) are required to request verification; independent verification notes (minimum 8 characters) are required to verify close-out. The verifier and timestamps are stored.
 
 Evidence references are metadata-only labels and opaque storage references. This API does not upload, serve, or validate file contents; connect a separately secured evidence-storage service before using actual files. All creation, assignment, and status changes emit audit events.
+
+## Preventive maintenance planning
+
+| Method | Endpoint | Purpose | Minimum role |
+|---|---|---|---|
+| GET | `/maintenance-plans?page=1&pageSize=25` | Tenant-scoped maintenance plans with computed due state and history | Any member |
+| GET | `/maintenance-plans/overview` | Counts of overdue, due-soon, scheduled, paused, and retired plans | Any member |
+| POST | `/maintenance-plans` | Create an equipment-linked recurring maintenance plan | Owner/admin/supervisor |
+| PATCH | `/maintenance-plans/:id/status` | Pause, resume, or retire a plan | Owner/admin/supervisor |
+| PATCH | `/maintenance-plans/:id/complete` | Record a completed service cycle and calculate the next due date | Owner/admin/supervisor |
+
+A plan is linked to equipment in the authenticated organization; its site is derived from the equipment record. Each plan has a type (preventive, inspection, calibration, lubrication, safety check), interval in days (1–3650), and next due date. Due state is evaluated at read time: `overdue`, `due_soon` (within 7 days), `scheduled`, `paused`, or `retired`. No background scheduler or notification delivery is claimed.
+
+Completion requires notes (minimum 8 characters) and optionally records performed date, current equipment operating hours, labor minutes, and parts used (part description, quantity, unit, optional part number). Operating-hour readings cannot move backwards. A completion history entry is appended, the next due date is calculated from the actual performed date plus the configured interval, and the linked equipment's next-maintenance date is updated. Retired plans cannot be reactivated. Maintenance records and plan mutations emit audit events.
+
+Parts usage is descriptive metadata only; this milestone does not implement a parts inventory, procurement, or stock deduction system.
 
 ## Intelligence and audit
 
