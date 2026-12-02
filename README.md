@@ -88,3 +88,42 @@ Haulage cycles are recorded against an approved production shift, an in-tenant h
 The append-only material ledger records inbound receipts, outbound dispatches and explicitly directed stock adjustments by site, stockpile/location code and material. Inbound entries can be linked to an approved haulage cycle (matching material and payload) or an approved production shift (not exceeding its reported tonnes); manual entries remain visibly operator-entered. Period reconciliation combines a supplied opening balance with ledger movements and flags negative calculated balances. Corrections are new entries, never edits or deletes.
 
 These are operator-recorded operational controls, not GPS/dispatch telemetry, certified weighbridge weights, surveyed stockpile measurements, grade/assay results, inventory valuation or accounting records.
+
+---
+
+## Product brief and intended users
+MineOps is built for mine managers, supervisors, safety officers, maintenance planners, environmental teams and fleet operations analysts. A mine-site operations and safety workspace spanning site/equipment records, hazard response, corrective action, maintenance, environmental monitoring, emergency drills, shift production, competency readiness, haulage and material reconciliation.
+
+## Enterprise capability map
+- Mine site, equipment and workforce records with tenant-scoped authorization.
+- Safety inspections, hazard response and corrective-action verification.
+- Preventive maintenance and environmental threshold observations.
+- Emergency plan/drill records and shift production review.
+- Competency readiness, approved haulage cycles and append-only material movements.
+
+## Architecture and quality
+The repository uses a TypeScript MERN architecture with React/Vite, Express APIs and MongoDB/Mongoose. Keep authorization server-side, validate all input, use bounded pagination, preserve actor-attributed history and document the provenance of derived metrics. Run `npm run typecheck`, `npm test` and `npm run build` where defined; verify CI on the review branch.
+
+## Security and operational boundaries
+Tenant scope must come from authenticated membership, not client-supplied organization identifiers. Apply least privilege, protect secrets, use HTTPS, backups, observability and independent domain/security review before production. Operational metrics depend on the completeness and quality of recorded data; do not imply live integrations, certified measurements or autonomous safety decisions unless explicitly implemented and validated.
+
+## Illustrative dashboard gallery
+The following 12 vertically arranged screens are **illustrative mockups** with fictional records and metrics, not captured production screenshots or live telemetry.
+
+![MineOps twelve illustrative dashboard screens](docs/assets/dashboard-gallery.svg)
+
+1. **Mine operations overview** — a concept view for mine operations overview.
+2. **Site and zone registry** — a concept view for site and zone registry.
+3. **Equipment health register** — a concept view for equipment health register.
+4. **Safety inspection workspace** — a concept view for safety inspection workspace.
+5. **Hazard and corrective action** — a concept view for hazard and corrective action.
+6. **Preventive maintenance planner** — a concept view for preventive maintenance planner.
+7. **Environmental monitoring** — a concept view for environmental monitoring.
+8. **Emergency drill readiness** — a concept view for emergency drill readiness.
+9. **Shift production intelligence** — a concept view for shift production intelligence.
+10. **Haulage cycle analytics** — a concept view for haulage cycle analytics.
+11. **Stockpile reconciliation** — a concept view for stockpile reconciliation.
+12. **Audit and safety governance** — a concept view for audit and safety governance.
+
+## Roadmap and production readiness
+The milestone sections above remain the source of truth for delivered functionality. Further integrations, automated notifications, external data adapters, enhanced concurrency, resilience testing and independent domain validation should be treated as future work until implemented and verified.
