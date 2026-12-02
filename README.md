@@ -108,22 +108,22 @@ The repository uses a TypeScript MERN architecture with React/Vite, Express APIs
 Tenant scope must come from authenticated membership, not client-supplied organization identifiers. Apply least privilege, protect secrets, use HTTPS, backups, observability and independent domain/security review before production. Operational metrics depend on the completeness and quality of recorded data; do not imply live integrations, certified measurements or autonomous safety decisions unless explicitly implemented and validated.
 
 ## Illustrative dashboard gallery
-The following 12 vertically arranged screens are **illustrative mockups** with fictional records and metrics, not captured production screenshots or live telemetry.
+These 12 vertically arranged screens are **illustrative mockups** using fictional mine sites, crews and operational figures. They are not captured production screens or live industrial telemetry.
 
 ![MineOps twelve illustrative dashboard screens](docs/assets/dashboard-gallery.svg)
 
-1. **Mine operations overview** — a concept view for mine operations overview.
-2. **Site and zone registry** — a concept view for site and zone registry.
-3. **Equipment health register** — a concept view for equipment health register.
-4. **Safety inspection workspace** — a concept view for safety inspection workspace.
-5. **Hazard and corrective action** — a concept view for hazard and corrective action.
-6. **Preventive maintenance planner** — a concept view for preventive maintenance planner.
-7. **Environmental monitoring** — a concept view for environmental monitoring.
-8. **Emergency drill readiness** — a concept view for emergency drill readiness.
-9. **Shift production intelligence** — a concept view for shift production intelligence.
-10. **Haulage cycle analytics** — a concept view for haulage cycle analytics.
-11. **Stockpile reconciliation** — a concept view for stockpile reconciliation.
-12. **Audit and safety governance** — a concept view for audit and safety governance.
+1. **Mine-site operations overview** — Mine status, production shifts and open safety actions.
+2. **Site and zone registry** — Mine areas, zones and operating readiness.
+3. **Equipment reliability register** — Mobile/fixed plant identity, condition and service history.
+4. **Shift production workspace** — Reported production, crew/equipment assignment and approvals.
+5. **Workforce competency readiness** — Current evidence, competency expiry and role readiness.
+6. **Safety inspection board** — Inspection schedules, findings and completion status.
+7. **Hazard and corrective actions** — Hazard severity, response targets and verified remediation.
+8. **Preventive maintenance planning** — Equipment-linked recurring plans and due-state visibility.
+9. **Emergency drill command** — Emergency plans, muster tracking and drill evaluation.
+10. **Haulage fleet productivity** — Approved haul cycles, payload and cycle-time summaries.
+11. **Material movement reconciliation** — Append-only stockpile movements and period balances.
+12. **Environmental and audit assurance** — Sampling thresholds, corrective actions and audit provenance.
 
 ## Roadmap and production readiness
 The milestone sections above remain the source of truth for delivered functionality. Further integrations, automated notifications, external data adapters, enhanced concurrency, resilience testing and independent domain validation should be treated as future work until implemented and verified.
