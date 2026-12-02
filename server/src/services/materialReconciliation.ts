@@ -1,6 +1,6 @@
 export interface MovementInput {
   movementType: "inbound" | "outbound" | "adjustment";
-  adjustmentDirection?: "increase" | "decrease";
+  adjustmentDirection?: "increase" | "decrease" | null;
   tonnes: number;
 }
 export function reconcileStockpile(input: { openingTonnes: number; movements: MovementInput[] }) {
