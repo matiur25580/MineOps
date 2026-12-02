@@ -18,6 +18,8 @@ import { environmentalRouter } from "./routes/environmental.js";
 import { emergencyRouter } from "./routes/emergency.js";
 import { productionShiftsRouter } from "./routes/productionShifts.js";
 import { competenciesRouter } from "./routes/competencies.js";
+import { haulageRouter } from "./routes/haulage.js";
+import { materialMovementsRouter } from "./routes/materialMovements.js";
 export const app=express();
 app.disable("x-powered-by");
 app.use(helmet());
@@ -40,6 +42,8 @@ app.use("/api/v1/environmental",environmentalRouter);
 app.use("/api/v1/emergency",emergencyRouter);
 app.use("/api/v1/production-shifts",productionShiftsRouter);
 app.use("/api/v1/competencies",competenciesRouter);
+app.use("/api/v1/haulage",haulageRouter);
+app.use("/api/v1/material-movements",materialMovementsRouter);
 app.use((_request,response)=>response.status(404).json({error:{code:"NOT_FOUND",message:"Route not found"}}));
 app.use((error:unknown,_request:express.Request,response:express.Response,_next:express.NextFunction)=>{
  if(error&&typeof error==="object"&&"code" in error&&error.code===11000){response.status(409).json({error:{code:"DUPLICATE_RESOURCE",message:"A record with this identifier already exists"}});return;}
