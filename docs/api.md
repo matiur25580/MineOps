@@ -1,4 +1,4 @@
-# MineOps API — M8
+# MineOps API — M10
 
 Base path: `/api/v1`. All protected endpoints require `Authorization: Bearer <accessToken>`.
 The API derives tenant identity from the validated access token and active database membership. A client-supplied `organizationId` is never accepted as authority.
@@ -133,3 +133,25 @@ A shift report is tied to an organization-owned mine site, active site workers a
 | GET | `/competencies/readiness?siteId=...&requiredCodes=EXCAVATOR,WORK_AT_HEIGHT` | Evaluate active site workers against required competency codes |
 
 Evidence includes competency code/title/category, level, assessment and passing scores, assessment date, expiry, assessor, optional notes and metadata-only evidence reference. Readiness uses the latest recorded evidence per competency and requires active status, passing score and an expiry later than evaluation time. Suspended/revoked records cannot be restored; record a new assessment to renew evidence. Readiness is a document-based screening aid, not statutory authorization, induction validation or supervisor sign-off. No file upload, training delivery or external certification verification is included.
+
+
+## Haulage cycle governance and productivity (M9)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/haulage?page=1&pageSize=25&siteId=...` | Tenant-scoped haulage cycle register |
+| GET | `/haulage/summary?from=...&to=...&siteId=...` | Approved cycle throughput and time indicators |
+| POST | `/haulage` | Submit a shift-linked haulage cycle |
+| PATCH | `/haulage/:id/review` | Independently approve or reject a submitted cycle |
+
+A cycle must reference an approved shift, a same-site haul truck that is available or operating, and an active same-site worker assigned to that shift. Material must match the shift. Load, arrival and dump timestamps must be ordered and the cycle must fit inside the shift's time window. The creator cannot review their own cycle. Only approved records contribute to the summary; each source is capped at 5,000 records and truncation is reported. Payload and timestamps are operator-entered, not GPS, dispatch, fuel or weighbridge telemetry.
+
+## Material movement ledger and stockpile reconciliation (M10)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/material-movements?page=1&pageSize=25&siteId=...&stockpileCode=...` | Append-only movement register |
+| POST | `/material-movements` | Record inbound, outbound or directed adjustment |
+| GET | `/material-movements/reconciliation?siteId=...&stockpileCode=...&material=...&from=...&to=...&openingTonnes=0` | Calculate a period stockpile balance |
+
+Inbound entries may reference an approved haulage cycle and must match its material and payload, or an approved production shift and not exceed its reported material tonnes. Outbound entries and adjustments are explicitly operator-recorded. Adjustment direction is required and cannot be used on inbound/outbound records. Entries are append-only; corrections are additional ledger movements. Reconciliation uses the supplied opening balance and a maximum 5,000 source entries, reports truncation and flags a negative calculated balance. It is not a surveyed stockpile measurement, assay, grade control, inventory valuation or accounting certification.
