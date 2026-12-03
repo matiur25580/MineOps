@@ -5,6 +5,7 @@
 All routes require a bearer token. Tenant scope comes from the authenticated membership.
 
 - `GET /api/v1/shift-handovers?page=1&pageSize=20&status=pending_acknowledgement` — bounded handover register.
+- `GET /api/v1/shift-handovers/supervisors` — tenant-scoped list of active owner/admin/supervisor choices for handover assignment.
 - `POST /api/v1/shift-handovers` — create a site/shift handover and snapshot unresolved hazards, open corrective actions, equipment downtime, active maintenance plans, and recorded environmental exceptions.
 - `PATCH /api/v1/shift-handovers/:id/acknowledgement` — the designated incoming supervisor acknowledges or returns the handover with rationale.
 
@@ -23,4 +24,4 @@ Evidence references are metadata identifiers only. No upload endpoint is introdu
 
 ## Verification
 
-Focused policy tests cover shift-window limits, designated-supervisor acknowledgement, and unresolved-source classification. Database-backed API integration tests and the React handover workspace remain follow-up work before M13 is complete.
+Focused policy tests cover shift-window limits, designated-supervisor acknowledgement, and unresolved-source classification. The React workspace supports creating snapshots, viewing operational categories, and acknowledging or returning handovers. Unauthenticated route tests protect the register and supervisor lookup. Database-backed API integration tests and multi-user browser tests remain outstanding before M13 is complete.
