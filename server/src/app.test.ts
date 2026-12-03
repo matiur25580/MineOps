@@ -17,4 +17,13 @@ describe("MineOps API foundation and tenant access",()=>{
   const body=await response.json() as {error:{code:string}};
   expect(body.error.code).toBe("UNAUTHENTICATED");
  });
+ it("rejects shift handover register and supervisor lookup without authentication",async()=>{
+  const [register,supervisors]=await Promise.all([
+   fetch(`${address}/api/v1/shift-handovers`),
+   fetch(`${address}/api/v1/shift-handovers/supervisors`)
+  ]);
+  expect(register.status).toBe(401);expect(supervisors.status).toBe(401);
+  const body=await register.json() as {error:{code:string}};
+  expect(body.error.code).toBe("UNAUTHENTICATED");
+ });
 });
