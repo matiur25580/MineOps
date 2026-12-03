@@ -56,6 +56,7 @@ npm run build
 - **M8 — Workforce competency & readiness assurance:** assessed competency records, expiry and suspension/revocation controls, current-evidence checks and site-level readiness screening.
 - **M9 — Haulage cycle and fleet productivity:** shift-linked haul truck cycles, active assigned operator validation, load/arrival/dump timestamps, independent review, payload and cycle-time analytics.
 - **M10 — Material movement and stockpile reconciliation:** append-only inbound/outbound/adjustment ledger, approved source linkage, site/material/stockpile period reconciliation, negative-balance visibility and audit history.
+- **M11 — Contractor mobilisation readiness assurance:** site-specific induction and medical evidence, current competency screening, independent review and auditable readiness decisions.
 
 ## M2 — Site operations and safety core
 
@@ -82,6 +83,13 @@ Parts references are descriptive records only: this milestone does not implement
 ## M9 — Haulage cycle and fleet productivity
 
 Haulage cycles are recorded against an approved production shift, an in-tenant haul truck, and an active operator assigned to that shift. Each record captures material, loading/destination locations, payload tonnes, load/arrival/dump timestamps, queue minutes and notes. A supervisor, owner or admin other than the creator must approve or reject each submitted cycle. Only approved cycles contribute to haulage throughput and cycle-time indicators.
+
+## M11 — Contractor mobilisation readiness assurance
+
+- Tenant-scoped contractor mobilisation records linked to active workers and their assigned mine site.
+- Readiness screening checks current site induction, medical fitness evidence and latest passing competency assessments.
+- Submission is blocked when any check is missing or expired; approval rechecks readiness and requires an independent reviewer.
+- Evidence references only; no document upload, physical access control or statutory permit issuance.
 
 ## M10 — Material movement and stockpile reconciliation
 
