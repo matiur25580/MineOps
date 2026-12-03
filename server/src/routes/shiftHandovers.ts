@@ -61,7 +61,7 @@ shiftHandoversRouter.get("/", asyncHandler(async (request, response) => {
       .populate("siteId", "siteCode name")
       .populate("outgoingSupervisorId", "name email")
       .populate("incomingSupervisorId", "name email")
-      .populate("acknowledgedBy", "name email").lean(),
+      .populate("respondedBy", "name email").lean(),
     ShiftHandover.countDocuments(filter)
   ]);
   response.json({ items, pagination: { page, pageSize, total, pages: Math.ceil(total / pageSize) } });
@@ -79,7 +79,8 @@ shiftHandoversRouter.post("/", allowRoles("owner", "admin", "supervisor"), async
     User.find({
       _id: { $in: [data.outgoingSupervisorId, data.incomingSupervisorId] },
       organizationId: request.auth!.organizationId,
-      active: true
+      active: true,
+      role: { $in: ["owner", "admin", "supervisor"] }
     }).select("_id")
   ]);
   if (!site) {
@@ -129,7 +130,7 @@ shiftHandoversRouter.post("/", allowRoles("owner", "admin", "supervisor"), async
   response.status(201).json({ item });
 }));
 
-shiftHandoversRouter.patch("/:id/acknowledgement", asyncHandler(async (request, response) => {
+shiftHandoversRouter.patch("/:id/acknowledgement", allowRoles("owner", "admin", "supervisor"), asyncHandler(async (request, response) => {
   const id = String(request.params.id);
   if (!Types.ObjectId.isValid(id)) {
     response.status(400).json({ error: { code: "INVALID_ID", message: "Handover id is invalid" } });
@@ -163,7 +164,7 @@ shiftHandoversRouter.patch("/:id/acknowledgement", asyncHandler(async (request, 
   const status = parsed.data.decision === "acknowledge" ? "acknowledged" : "returned_for_clarification";
   const item = await ShiftHandover.findOneAndUpdate(
     { _id: current._id, organizationId: request.auth!.organizationId, status: "pending_acknowledgement", __v: current.__v },
-    { $set: { status, acknowledgedBy: request.auth!.userId, acknowledgedAt: new Date(), returnReason: parsed.data.decision === "return_for_clarification" ? parsed.data.reason : undefined }, $inc: { __v: 1 } },
+    { $set: { status, respondedBy: request.auth!.userId, respondedAt: new Date(), returnReason: parsed.data.decision === "return_for_clarification" ? parsed.data.reason : undefined }, $inc: { __v: 1 } },
     { new: true, runValidators: true }
   );
   if (!item) {
