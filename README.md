@@ -88,3 +88,42 @@ Haulage cycles are recorded against an approved production shift, an in-tenant h
 The append-only material ledger records inbound receipts, outbound dispatches and explicitly directed stock adjustments by site, stockpile/location code and material. Inbound entries can be linked to an approved haulage cycle (matching material and payload) or an approved production shift (not exceeding its reported tonnes); manual entries remain visibly operator-entered. Period reconciliation combines a supplied opening balance with ledger movements and flags negative calculated balances. Corrections are new entries, never edits or deletes.
 
 These are operator-recorded operational controls, not GPS/dispatch telemetry, certified weighbridge weights, surveyed stockpile measurements, grade/assay results, inventory valuation or accounting records.
+
+---
+
+## Product brief and intended users
+MineOps is built for mine managers, supervisors, safety officers, maintenance planners, environmental teams and fleet operations analysts. A mine-site operations and safety workspace spanning site/equipment records, hazard response, corrective action, maintenance, environmental monitoring, emergency drills, shift production, competency readiness, haulage and material reconciliation.
+
+## Enterprise capability map
+- Mine site, equipment and workforce records with tenant-scoped authorization.
+- Safety inspections, hazard response and corrective-action verification.
+- Preventive maintenance and environmental threshold observations.
+- Emergency plan/drill records and shift production review.
+- Competency readiness, approved haulage cycles and append-only material movements.
+
+## Architecture and quality
+The repository uses a TypeScript MERN architecture with React/Vite, Express APIs and MongoDB/Mongoose. Keep authorization server-side, validate all input, use bounded pagination, preserve actor-attributed history and document the provenance of derived metrics. Run `npm run typecheck`, `npm test` and `npm run build` where defined; verify CI on the review branch.
+
+## Security and operational boundaries
+Tenant scope must come from authenticated membership, not client-supplied organization identifiers. Apply least privilege, protect secrets, use HTTPS, backups, observability and independent domain/security review before production. Operational metrics depend on the completeness and quality of recorded data; do not imply live integrations, certified measurements or autonomous safety decisions unless explicitly implemented and validated.
+
+## Illustrative dashboard gallery
+These 12 vertically arranged screens are **illustrative mockups** using fictional mine sites, crews and operational figures. They are not captured production screens or live industrial telemetry.
+
+![MineOps twelve illustrative dashboard screens](docs/assets/dashboard-gallery.svg)
+
+1. **Mine-site operations overview** — Mine status, production shifts and open safety actions.
+2. **Site and zone registry** — Mine areas, zones and operating readiness.
+3. **Equipment reliability register** — Mobile/fixed plant identity, condition and service history.
+4. **Shift production workspace** — Reported production, crew/equipment assignment and approvals.
+5. **Workforce competency readiness** — Current evidence, competency expiry and role readiness.
+6. **Safety inspection board** — Inspection schedules, findings and completion status.
+7. **Hazard and corrective actions** — Hazard severity, response targets and verified remediation.
+8. **Preventive maintenance planning** — Equipment-linked recurring plans and due-state visibility.
+9. **Emergency drill command** — Emergency plans, muster tracking and drill evaluation.
+10. **Haulage fleet productivity** — Approved haul cycles, payload and cycle-time summaries.
+11. **Material movement reconciliation** — Append-only stockpile movements and period balances.
+12. **Environmental and audit assurance** — Sampling thresholds, corrective actions and audit provenance.
+
+## Roadmap and production readiness
+The milestone sections above remain the source of truth for delivered functionality. Further integrations, automated notifications, external data adapters, enhanced concurrency, resilience testing and independent domain validation should be treated as future work until implemented and verified.
