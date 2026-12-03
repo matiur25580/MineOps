@@ -28,8 +28,8 @@ const schema = new Schema({
   handoverNotes: { type: String, trim: true, maxlength: 3000, default: "", immutable: true },
   evidenceReferences: { type: [{ label: { type: String, required: true, trim: true, maxlength: 120 }, referenceId: { type: String, required: true, trim: true, maxlength: 180, match: /^[A-Za-z0-9._:-]+$/ } }], default: [], immutable: true },
   status: { type: String, enum: ["pending_acknowledgement", "acknowledged", "returned_for_clarification"], default: "pending_acknowledgement", required: true },
-  acknowledgedBy: { type: Schema.Types.ObjectId, ref: "User" },
-  acknowledgedAt: Date,
+  respondedBy: { type: Schema.Types.ObjectId, ref: "User" },
+  respondedAt: Date,
   returnReason: { type: String, trim: true, maxlength: 1500 }
 }, { timestamps: true, optimisticConcurrency: true });
 
