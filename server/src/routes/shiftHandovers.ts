@@ -41,15 +41,6 @@ const createSchema = z.object({
   }
 });
 
-shiftHandoversRouter.get("/supervisors", asyncHandler(async (request, response) => {
-  const items = await User.find({
-    organizationId: request.auth!.organizationId,
-    active: true,
-    role: { $in: ["owner", "admin", "supervisor"] }
-  }).select("name email role").sort({ name: 1 }).limit(100).lean();
-  response.json({ items });
-}));
-
 shiftHandoversRouter.get("/supervisors", allowRoles("owner", "admin", "supervisor"), asyncHandler(async (request, response) => {
   const items = await User.find({
     organizationId: request.auth!.organizationId,
