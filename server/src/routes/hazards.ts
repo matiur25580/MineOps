@@ -7,7 +7,7 @@ import { Equipment } from "../models/Equipment.js";
 import { User } from "../models/User.js";
 import { recordAudit } from "../services/audit.js";
 import { canTransitionHazard, hazardResponseTargetHours, type HazardStatus } from "../services/hazardLifecycle.js";
-import { classifyHazardSla } from "../services/hazardSlaIntelligence.js";
+import { classifyHazardSla, type HazardSeverity } from "../services/hazardSlaIntelligence.js";
 import { authenticate, allowRoles } from "../middleware/authenticate.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { createReference } from "../utils/identifiers.js";
@@ -62,7 +62,7 @@ hazardsRouter.get("/", asyncHandler(async (request, response) => {
     sla: classifyHazardSla({
       dueAt: item.dueAt,
       status: item.status as HazardStatus,
-      severity: item.severity
+      severity: item.severity as HazardSeverity as HazardSeverity
     }, now)
   }));
   response.json({ items: enrichedItems, pagination: { page, pageSize, total, pages: Math.ceil(total / pageSize) } });
